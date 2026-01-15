@@ -1,5 +1,5 @@
 //
-//  R_MTests.swift
+//  NetworkServiceTests.swift
 //  for R&M
 //
 //  Created by Iuliia Filimonova on 15.01.2026
@@ -7,9 +7,8 @@
     
 
 import XCTest
-@testable import R_M
 
-final class R_MTests: XCTestCase {
+final class NetworkServiceTests: XCTestCase {
 
     override func setUpWithError() throws {
         // Put setup code here. This method is called before the invocation of each test method in the class.
