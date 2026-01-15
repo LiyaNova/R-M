@@ -4,7 +4,7 @@
 //
 //  Created by Iuliia Filimonova on 15.01.2026
 //
-    
+
 
 import SwiftUI
 
@@ -24,15 +24,11 @@ struct CharacterDetailView: View {
                 }
                 
                 VStack(alignment: .leading, spacing: 12) {
-                    DetailRow(label: "Species", value: character.species)
-                    DetailRow(label: "Status", value: character.status)
-                    DetailRow(label: "Origin", value: character.origin.name)
-                    
-                    if !character.type.isEmpty {
-                        DetailRow(label: "Type", value: character.type)
-                    }
-                    
-                    DetailRow(label: "Created", value: formatDate(character.created))
+                    DetailRow(title: Strings.species, info: character.species)
+                    DetailRow(title: Strings.status, info: character.status)
+                    DetailRow(title: Strings.origin, info: character.origin.name)
+                    if character.hasType { DetailRow(title: Strings.type, info: character.type) }                    
+                    DetailRow(title: Strings.created, info: DataAdapter.formatDate(character.created))
                 }
                 .padding(.horizontal)
             }
@@ -40,21 +36,13 @@ struct CharacterDetailView: View {
         .navigationTitle(character.name)
         .navigationBarTitleDisplayMode(.large)
     }
-    
-    private func formatDate(_ dateString: String) -> String {
-        let formatter = ISO8601DateFormatter()
-        guard let date = formatter.date(from: dateString) else {
-            return dateString
-        }
-        
-        let displayFormatter = DateFormatter()
-        displayFormatter.dateStyle = .long
-        displayFormatter.timeStyle = .short
-        return displayFormatter.string(from: date)
-    }
 }
 
-
-#Preview {
-//    CharacterDetailView(character: <#Character#>)
+//MARK: - Constants
+private struct Strings {
+    static let species = "Species"
+    static let status = "Status"
+    static let origin = "Origin"
+    static let type = "Type"
+    static let created = "Created"
 }

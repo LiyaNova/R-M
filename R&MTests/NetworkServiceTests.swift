@@ -4,33 +4,104 @@
 //
 //  Created by Iuliia Filimonova on 15.01.2026
 //
-    
+
 
 import XCTest
+@testable import R_M
 
 final class NetworkServiceTests: XCTestCase {
-
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+    var mockSession: MockURLSession!
+    var networkService: NetworkService!
+    
+    override func setUp() {
+        super.setUp()
+        mockSession = MockURLSession()
+        networkService = NetworkService(session: mockSession)
     }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    
+    override func tearDown() {
+        mockSession = nil
+        networkService = nil
+        super.tearDown()
     }
-
-    func testExample() throws {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // Any test you write for XCTest can be annotated as throws and async.
-        // Mark your test throws to produce an unexpected failure when your test encounters an uncaught error.
-        // Mark your test async to allow awaiting for asynchronous code to complete. Check the results with assertions afterwards.
+    
+    func testRequestSuccessfullyDecodesData() async throws {
+        let json = """
+        {
+            "results": [
+                {
+                    "id": 1,
+                    "name": "Rick Sanchez",
+                    "status": "Alive",
+                    "species": "Human",
+                    "type": "",
+                    "origin": {"name": "Earth"},
+                    "image": "https://example.com/rick.jpg",
+                    "created": "2017-11-04T18:48:46.250Z"
+                }
+            ]
+        }
+        """
+        mockSession.data = json.data(using: .utf8)
+        mockSession.response = HTTPURLResponse(
+            url: URL(string: "https://test.com")!,
+            statusCode: 200,
+            httpVersion: nil,
+            headerFields: nil
+        )
+        
+        let endpoint = Endpoint(path: "/character/", queryItems: [])
+        let result: CharacterResponse = try await networkService.get(endpoint)
+        
+        XCTAssertEqual(result.results.count, 1)
+        XCTAssertEqual(result.results.first?.name, "Rick Sanchez")
     }
-
-    func testPerformanceExample() throws {
-        // This is an example of a performance test case.
-        self.measure {
-            // Put the code you want to measure the time of here.
+    
+    func testRequestThrowsServerError() async {
+        mockSession.data = Data()
+        mockSession.response = HTTPURLResponse(
+            url: URL(string: "https://test.com")!,
+            statusCode: 404,
+            httpVersion: nil,
+            headerFields: nil
+        )
+        
+        let endpoint = Endpoint(path: "/character/", queryItems: [])
+        
+        do {
+            let _: CharacterResponse = try await networkService.get(endpoint)
+            XCTFail("Should throw serverError")
+        } catch let error as APIError {
+            if case .serverError(let statusCode) = error {
+                XCTAssertEqual(statusCode, 404)
+            } else {
+                XCTFail("Wrong error type")
+            }
+        } catch {
+            XCTFail("Wrong error type")
         }
     }
-
+    
+    func testRequestThrowsDecodingError() async {
+        mockSession.data = "invalid json".data(using: .utf8)
+        mockSession.response = HTTPURLResponse(
+            url: URL(string: "https://test.com")!,
+            statusCode: 200,
+            httpVersion: nil,
+            headerFields: nil
+        )
+        
+        let endpoint = Endpoint(path: "/character/", queryItems: [])
+        
+        do {
+            let _: CharacterResponse = try await networkService.get(endpoint)
+            XCTFail("Should throw decodingError")
+        } catch let error as APIError {
+            XCTAssertEqual(error, .decodingError)
+        } catch {
+            XCTFail("Wrong error type")
+        }
+    }
 }
+
+

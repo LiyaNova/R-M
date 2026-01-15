@@ -4,18 +4,19 @@
 //
 //  Created by Iuliia Filimonova on 15.01.2026
 //
-    
+
 
 import SwiftUI
+
 struct SearchBar: View {
     @Binding var text: String
     
     var body: some View {
         HStack {
-            Image(systemName: "magnifyingglass")
+            Image(systemName: Strings.magnifyingGlass)
                 .foregroundColor(.gray)
             
-            TextField("Search characters...", text: $text)
+            TextField(Strings.searchPrompt, text: $text)
                 .textFieldStyle(PlainTextFieldStyle())
                 .autocorrectionDisabled()
             
@@ -23,7 +24,7 @@ struct SearchBar: View {
                 Button(action: {
                     text = ""
                 }) {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(systemName: Strings.circleFill)
                         .foregroundColor(.gray)
                 }
             }
@@ -34,4 +35,11 @@ struct SearchBar: View {
         .padding(.horizontal)
         .padding(.vertical, 8)
     }
+}
+
+//MARK: - Constants
+private struct Strings {
+    static let searchPrompt = "Search characters..."
+    static let magnifyingGlass = "magnifyingglass"
+    static let circleFill = "xmark.circle.fill"
 }

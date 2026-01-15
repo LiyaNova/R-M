@@ -40,9 +40,9 @@
 			path = "R&MTests";
 			sourceTree = "<group>";
 		};
-		38580B5B2F194A21000B469D /* R&MUITests */ = {
+		38580B7D2F194DD2000B469D /* Utils */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "R&MUITests";
+			path = Utils;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -76,8 +76,8 @@
 			isa = PBXGroup;
 			children = (
 				38580B432F194A20000B469D /* R&M */,
+				38580B7D2F194DD2000B469D /* Utils */,
 				38580B512F194A21000B469D /* R&MTests */,
-				38580B5B2F194A21000B469D /* R&MUITests */,
 				38580B422F194A20000B469D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -109,6 +109,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				38580B432F194A20000B469D /* R&M */,
+				38580B7D2F194DD2000B469D /* Utils */,
 			);
 			name = "R&M";
 			packageProductDependencies = (
@@ -152,9 +153,6 @@
 			);
 			dependencies = (
 				38580B5A2F194A21000B469D /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				38580B5B2F194A21000B469D /* R&MUITests */,
 			);
 			name = "R&MUITests";
 			packageProductDependencies = (

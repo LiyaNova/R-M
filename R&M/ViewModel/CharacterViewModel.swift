@@ -4,23 +4,25 @@
 //
 //  Created by Iuliia Filimonova on 15.01.2026
 //
-    
+
 
 import Foundation
 import Combine
 
 @MainActor
 class CharacterViewModel: ObservableObject {
-    @Published var searchText = ""
     @Published var characters: [Character] = []
-    @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var searchText = ""
+    @Published var isLoading = false
     
-    private let service = CharacterService()
+    private let service: CharacterServiceProtocol
     private var searchTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
     
-    init() {
+    init(service: CharacterServiceProtocol = CharacterService()) {
+        self.service = service
+        
         loadInitialCharacters()
         setupSearch()
     }
@@ -28,47 +30,64 @@ class CharacterViewModel: ObservableObject {
     private func loadInitialCharacters() {
         Task {
             isLoading = true
+            
             do {
-                let results = try await service.searchCharacters(name: "rick")
-                characters = results
+                characters = try await service.searchCharacters(name: Strings.defaultSearch)
             } catch {
-                errorMessage = "Failed to load characters"
+                handleError(error)
             }
+            
             isLoading = false
         }
     }
     
     private func setupSearch() {
         $searchText
-            .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
+            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
+            .removeDuplicates()
             .sink { [weak self] text in
                 self?.performSearch(text)
             }
             .store(in: &cancellables)
     }
-
+    
     private func performSearch(_ text: String) {
         searchTask?.cancel()
         
-        let searchQuery = text.isEmpty ? "rick" : text
+        guard !text.isEmpty else {
+            loadInitialCharacters()
+            return
+        }
         
         searchTask = Task {
             isLoading = true
             errorMessage = nil
             
             do {
-                let results = try await service.searchCharacters(name: searchQuery)
-                if !Task.isCancelled {
-                    characters = results
-                }
+                characters = try await service.searchCharacters(name: text)
             } catch {
                 if !Task.isCancelled {
-                    errorMessage = "No results found"
-                    characters = []
+                    handleError(error)
                 }
             }
             
             isLoading = false
         }
     }
+    
+    private func handleError(_ error: Error) {
+        if let apiError = error as? APIError {
+            errorMessage = apiError.localizedDescription
+        } else {
+            errorMessage = Strings.noResults
+        }
+        
+        characters = []
+    }
+}
+
+//MARK: - Constants
+private struct Strings {
+    static let defaultSearch = "rick"
+    static let noResults = "No results found"
 }
