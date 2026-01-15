@@ -28,7 +28,7 @@ struct CharacterDetailView: View {
                     DetailRow(title: Strings.status, info: character.status)
                     DetailRow(title: Strings.origin, info: character.origin.name)
                     if character.hasType { DetailRow(title: Strings.type, info: character.type) }                    
-                    DetailRow(title: Strings.created, info: DataAdapter.formatDate(character.created))
+                    DetailRow(title: Strings.created, info: character.date)
                 }
                 .padding(.horizontal)
             }

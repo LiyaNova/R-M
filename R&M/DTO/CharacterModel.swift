@@ -26,6 +26,10 @@ struct Character: Codable, Identifiable, Hashable {
         type != ""
     }
     
+    var date: String {
+        DataAdapter.formatDate(created)
+    }
+    
     init(id: Int, name: String, status: String, species: String, type: String, origin: Origin, image: String, created: String) {
         self.id = id
         self.name = name
